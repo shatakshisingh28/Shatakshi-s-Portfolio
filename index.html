@@ -86,7 +86,7 @@
     color:var(--ink);
   }
   #menubar .left, #menubar .right{ display:flex; align-items:center; gap:15px; height:100%; }
-  #menubar .logo{ font-size:13px; }
+  #menubar .logo{ display:flex; align-items:center; }
   #menubar .menu-item{ color:var(--ink); opacity:.7; cursor:default; }
   #menubar .menu-item.strong{ font-weight:600; opacity:1; }
   #menubar .menu-item.action{ cursor:pointer; }
@@ -130,7 +130,7 @@
   #sidebar .side-item .g{ display:flex; width:22px; height:22px; border-radius:6px; flex-shrink:0; overflow:hidden; box-shadow:0 1px 2px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.25); }
   #sidebar .side-item .g svg{ width:100%; height:100%; padding:4px; box-sizing:border-box; }
 
-  .appicon{ width:100%; height:100%; display:flex; align-items:center; justify-content:center; }
+  .appicon{ width:100%; height:100%; display:flex; align-items:center; justify-content:center; overflow:hidden; }
   .icon-about{ background:linear-gradient(160deg,#6dd0ff,#0071e3); }
   .icon-resume{ background:linear-gradient(160deg,#ffffff,#dfe2e8); }
   .icon-projects{ background:linear-gradient(160deg,#6cc9ff,#0a84ff); }
@@ -138,6 +138,8 @@
   .icon-timeline{ background:linear-gradient(160deg,#ff8a8a,#e0303f); }
   .icon-terminal{ background:linear-gradient(160deg,#4a4a4d,#0d0d0f); }
   .icon-contact{ background:linear-gradient(160deg,#6cc9ff,#0a84ff); }
+  .icon-blogs{ background:linear-gradient(160deg,#ffd479,#ff9500); }
+  .icon-wins{ background:linear-gradient(160deg,#ffe066,#e8a800); }
   .dock-item .appicon svg{ width:56%; height:56%; }
   .dock-item .appicon{ border-radius:inherit; }
 
@@ -147,6 +149,7 @@
     border-radius:9px; border:1px solid var(--win-border);
     box-shadow:0 16px 44px rgba(0,0,0,.18), 0 1px 3px rgba(0,0,0,.08);
     display:none; flex-direction:column; overflow:hidden; z-index:10;
+    max-height:calc(100vh - 110px);
   }
   .window.open{ display:flex; animation:pop .2s cubic-bezier(.2,.9,.3,1.2); }
   @keyframes pop{ from{ transform:scale(.96); opacity:0; } to{ transform:scale(1); opacity:1; } }
@@ -164,7 +167,11 @@
     flex:1; text-align:center; font-size:12.5px; font-weight:600; color:var(--ink-soft);
     margin-right:52px; user-select:none;
   }
-  .winbody{ padding:22px 26px 26px; overflow-y:auto; font-size:14px; line-height:1.6; color:var(--ink); background:#fff; }
+  .winbody{
+    padding:22px 26px 26px; overflow-y:auto; -webkit-overflow-scrolling:touch;
+    font-size:14px; line-height:1.6; color:var(--ink); background:#fff;
+    flex:1 1 auto; min-height:0;
+  }
   .winbody::-webkit-scrollbar{ width:8px; }
   .winbody::-webkit-scrollbar-thumb{ background:rgba(0,0,0,.15); border-radius:8px; }
 
@@ -179,7 +186,7 @@
   }
   .dock-item{
     width:48px; height:48px; border-radius:11px; display:flex; align-items:center; justify-content:center;
-    background:none; cursor:pointer; padding:0; overflow:hidden;
+    background:none; cursor:pointer; padding:0; overflow:visible;
     box-shadow:0 2px 6px rgba(0,0,0,.18), inset 0 0 0 1px rgba(0,0,0,.04); transition:transform .15s ease;
     position:relative; flex-shrink:0;
   }
@@ -189,6 +196,15 @@
     white-space:nowrap; opacity:0; pointer-events:none; transition:opacity .15s ease;
   }
   .dock-item:hover::after{ opacity:1; }
+  @keyframes dockBounce{
+    0%{ transform:translateY(0); }
+    30%{ transform:translateY(-16px); }
+    50%{ transform:translateY(0); }
+    65%{ transform:translateY(-8px); }
+    80%{ transform:translateY(0); }
+    90%{ transform:translateY(-3px); }
+    100%{ transform:translateY(0); }
+  }
 
   /* ---- content styling ---- */
   h2.wtitle{ margin:0 0 4px; font-size:19px; font-weight:600; }
@@ -262,14 +278,17 @@
     <!-- Menu bar -->
     <div id="menubar">
       <div class="left">
-        <span class="logo">◆</span>
+        <span class="logo"><svg width="15" height="15" viewBox="0 0 24 24" fill="#1d1d1f"><circle cx="12" cy="12" r="10.5"/><text x="12" y="16.5" font-family="-apple-system,sans-serif" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">S</text></svg></span>
         <span class="menu-item strong">Finder</span>
         <span class="menu-item action" onclick="openWin('about')">About This Site</span>
-        <span class="menu-item action" onclick="closeAll()">Close All Windows</span>
-        <span class="menu-item action" onclick="tileAll()">Tile Windows</span>
+        <span class="menu-item action" onclick="closeAll()">Close All</span>
+        <span class="menu-item action" onclick="tileAll()">Tile</span>
       </div>
       <div class="right">
         <div class="ticker-wrap"><span id="ticker">🟢 NEW — 12-week Data Analyst bootcamp: Week in progress&nbsp;&nbsp;&nbsp;·&nbsp;&nbsp;&nbsp;📊 Building GitHub-style progress heatmap&nbsp;&nbsp;&nbsp;·&nbsp;&nbsp;&nbsp;💻 Grinding LeetCode daily&nbsp;&nbsp;&nbsp;·&nbsp;&nbsp;&nbsp;🚀 Shipped Portfolio_Analyzer&nbsp;&nbsp;&nbsp;·&nbsp;&nbsp;&nbsp;</span></div>
+        <span id="fs-toggle" title="Enter Full Screen" style="cursor:pointer; display:flex; align-items:center;" onclick="toggleFullscreen()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        </span>
         <span id="clock">--:--</span>
       </div>
     </div>
@@ -285,6 +304,8 @@
         <div class="side-item" onclick="openWin('projects')"><span class="g"><div class="appicon icon-projects"><svg viewBox="0 0 24 24" fill="#fff"><path d="M3 7.5a1.5 1.5 0 0 1 1.5-1.5h4.4l1.8 1.8h9.3a1.5 1.5 0 0 1 1.5 1.5v9.2A1.5 1.5 0 0 1 20 20.5H4.5A1.5 1.5 0 0 1 3 19z"/></svg></div></span>Projects</div>
         <div class="side-item" onclick="openWin('skills')"><span class="g"><div class="appicon icon-skills"><svg viewBox="0 0 24 24" fill="#fff"><rect x="4" y="13" width="3.6" height="7.5" rx="1"/><rect x="10.2" y="8" width="3.6" height="12.5" rx="1"/><rect x="16.4" y="3.5" width="3.6" height="17" rx="1"/></svg></div></span>Skills</div>
         <div class="side-item" onclick="openWin('timeline')"><span class="g"><div class="appicon icon-timeline"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><line x1="3.5" y1="9.5" x2="20.5" y2="9.5"/><line x1="8" y1="3" x2="8" y2="6.5"/><line x1="16" y1="3" x2="16" y2="6.5"/></svg></div></span>Timeline</div>
+        <div class="side-item" onclick="openWin('blogs')"><span class="g"><div class="appicon icon-blogs"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5z"/><line x1="8.5" y1="10" x2="15.5" y2="10"/><line x1="8.5" y1="13.5" x2="15.5" y2="13.5"/><line x1="8.5" y1="17" x2="13" y2="17"/></svg></div></span>Blogs</div>
+        <div class="side-item" onclick="openWin('wins')"><span class="g"><div class="appicon icon-wins"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4v2a3 3 0 0 0 3 3"/><path d="M17 5h3v2a3 3 0 0 1-3 3"/><line x1="12" y1="14" x2="12" y2="18"/><path d="M9 20h6"/></svg></div></span>Wins</div>
         <div class="side-item" onclick="openWin('terminal')"><span class="g"><div class="appicon icon-terminal"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 8l4 4-4 4"/><line x1="12.5" y1="16" x2="18.5" y2="16"/></svg></div></span>Terminal</div>
         <div class="side-item" onclick="openWin('contact')"><span class="g"><div class="appicon icon-contact"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 6.5L12 13l8.5-6.5"/></svg></div></span>Contact</div>
       </div>
@@ -425,6 +446,40 @@
       </div>
     </div>
 
+    <div class="window" id="win-blogs" style="width:440px; top:140px; left:46%;">
+      <div class="titlebar">
+        <div class="traffic"><i class="c" onclick="closeWin('blogs')"></i><i class="m" onclick="minWin('blogs')"></i><i class="z" onclick="maxWin('blogs')"></i></div>
+        <div class="titletext">Blogs</div>
+      </div>
+      <div class="winbody">
+        <p style="color:var(--ink-soft); font-size:11.5px; margin:0 0 14px; text-transform:uppercase; letter-spacing:.03em;">0 posts — coming soon</p>
+        <div class="card" style="text-align:center; padding:28px 16px;">
+          <div style="font-size:26px; margin-bottom:8px;">📝</div>
+          <h3 style="margin-bottom:6px;">No posts yet</h3>
+          <p style="margin-bottom:0;">I'm planning to start writing about my data analytics journey — bootcamp notes, project breakdowns, and lessons learned. Check back soon.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="window" id="win-wins" style="width:440px; top:150px; left:50%;">
+      <div class="titlebar">
+        <div class="traffic"><i class="c" onclick="closeWin('wins')"></i><i class="m" onclick="minWin('wins')"></i><i class="z" onclick="maxWin('wins')"></i></div>
+        <div class="titletext">Wins</div>
+      </div>
+      <div class="winbody">
+        <p style="color:var(--ink-soft); font-size:11.5px; margin:0 0 14px; text-transform:uppercase; letter-spacing:.03em;">1 award</p>
+        <div class="card">
+          <h3>🏅 Finalist — GeeksforGeeks Delhi NCR Hackathon</h3>
+          <p style="margin-bottom:0;">Recognized for strong problem-solving and analytical skills among competing teams.</p>
+        </div>
+        <p style="color:var(--ink-soft); font-size:11.5px; margin:18px 0 8px; text-transform:uppercase; letter-spacing:.03em;">Certifications</p>
+        <div class="card">
+          <p style="margin-bottom:4px;">IBM Python for Data Science, AI and Development — Coursera</p>
+          <p style="margin-bottom:0;">Web Development Training — Internshala Trainings</p>
+        </div>
+      </div>
+    </div>
+
     <div class="window" id="win-contact" style="width:400px; top:150px; left:56%;">
       <div class="titlebar">
         <div class="traffic"><i class="c" onclick="closeWin('contact')"></i><i class="m" onclick="minWin('contact')"></i><i class="z" onclick="maxWin('contact')"></i></div>
@@ -457,6 +512,8 @@
       <div class="dock-item" data-label="Projects" onclick="openWin('projects')"><div class="appicon icon-projects"><svg viewBox="0 0 24 24" fill="#fff"><path d="M3 7.5a1.5 1.5 0 0 1 1.5-1.5h4.4l1.8 1.8h9.3a1.5 1.5 0 0 1 1.5 1.5v9.2A1.5 1.5 0 0 1 20 20.5H4.5A1.5 1.5 0 0 1 3 19z"/></svg></div></div>
       <div class="dock-item" data-label="Skills" onclick="openWin('skills')"><div class="appicon icon-skills"><svg viewBox="0 0 24 24" fill="#fff"><rect x="4" y="13" width="3.6" height="7.5" rx="1"/><rect x="10.2" y="8" width="3.6" height="12.5" rx="1"/><rect x="16.4" y="3.5" width="3.6" height="17" rx="1"/></svg></div></div>
       <div class="dock-item" data-label="Timeline" onclick="openWin('timeline')"><div class="appicon icon-timeline"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><line x1="3.5" y1="9.5" x2="20.5" y2="9.5"/><line x1="8" y1="3" x2="8" y2="6.5"/><line x1="16" y1="3" x2="16" y2="6.5"/></svg></div></div>
+      <div class="dock-item" data-label="Blogs" onclick="openWin('blogs')"><div class="appicon icon-blogs"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5z"/><line x1="8.5" y1="10" x2="15.5" y2="10"/><line x1="8.5" y1="13.5" x2="15.5" y2="13.5"/><line x1="8.5" y1="17" x2="13" y2="17"/></svg></div></div>
+      <div class="dock-item" data-label="Wins" onclick="openWin('wins')"><div class="appicon icon-wins"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4v2a3 3 0 0 0 3 3"/><path d="M17 5h3v2a3 3 0 0 1-3 3"/><line x1="12" y1="14" x2="12" y2="18"/><path d="M9 20h6"/></svg></div></div>
       <div class="dock-item" data-label="Terminal" onclick="openWin('terminal')"><div class="appicon icon-terminal"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 8l4 4-4 4"/><line x1="12.5" y1="16" x2="18.5" y2="16"/></svg></div></div>
       <div class="dock-item" data-label="Contact" onclick="openWin('contact')"><div class="appicon icon-contact"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 6.5L12 13l8.5-6.5"/></svg></div></div>
     </div>
@@ -502,8 +559,53 @@
   }
   tick(); setInterval(tick, 15000);
 
+  // ---- fullscreen toggle (makes it feel like a real desktop, not a webpage) ----
+  function toggleFullscreen(){
+    if(!document.fullscreenElement){
+      document.documentElement.requestFullscreen().catch(()=>{});
+    } else {
+      document.exitFullscreen().catch(()=>{});
+    }
+  }
+  document.addEventListener('fullscreenchange', ()=>{
+    const icon = document.getElementById('fs-toggle');
+    icon.title = document.fullscreenElement ? 'Exit Full Screen' : 'Enter Full Screen';
+  });
+
+  // ---- dock running indicators + bounce-on-launch ----
+  function dockItemFor(id){
+    return document.querySelector(`.dock-item[data-label]`) &&
+      Array.from(document.querySelectorAll('.dock-item')).find(el => {
+        const onclickAttr = el.getAttribute('onclick') || '';
+        return onclickAttr.includes(`'${id}'`);
+      });
+  }
+  function updateDockDots(){
+    document.querySelectorAll('.dock-item').forEach(el=>{
+      const onclickAttr = el.getAttribute('onclick') || '';
+      const match = onclickAttr.match(/openWin\('(\w+)'\)/);
+      let dot = el.querySelector('.dock-dot');
+      if(!dot){
+        dot = document.createElement('div');
+        dot.className = 'dock-dot';
+        dot.style.cssText = 'position:absolute; bottom:-6px; left:50%; transform:translateX(-50%); width:4px; height:4px; border-radius:50%; background:#1d1d1f;';
+        el.appendChild(dot);
+      }
+      const isOpen = match && document.getElementById('win-'+match[1]) &&
+        document.getElementById('win-'+match[1]).classList.contains('open');
+      dot.style.opacity = isOpen ? '1' : '0';
+    });
+  }
+  function bounceDock(id){
+    const el = dockItemFor(id);
+    if(!el) return;
+    el.style.animation = 'none';
+    void el.offsetWidth;
+    el.style.animation = 'dockBounce .5s cubic-bezier(.4,0,.2,1)';
+  }
+
   // ---- window management ----
-  const winIds = ['about','resume','projects','skills','timeline','contact','terminal'];
+  const winIds = ['about','resume','projects','skills','timeline','blogs','wins','contact','terminal'];
   let zTop = 20;
   function bringFront(id){
     const w = document.getElementById('win-'+id);
@@ -511,14 +613,17 @@
   }
   function openWin(id){
     const w = document.getElementById('win-'+id);
+    bounceDock(id);
     w.classList.add('open');
     w.style.display = 'flex';
     bringFront(id);
     if(id === 'terminal') runTerminal();
+    updateDockDots();
   }
   function closeWin(id){
     document.getElementById('win-'+id).classList.remove('open');
     document.getElementById('win-'+id).style.display = 'none';
+    updateDockDots();
   }
   function minWin(id){ closeWin(id); }
   function maxWin(id){
