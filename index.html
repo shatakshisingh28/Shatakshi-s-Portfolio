@@ -174,6 +174,11 @@
   }
   .winbody::-webkit-scrollbar{ width:8px; }
   .winbody::-webkit-scrollbar-thumb{ background:rgba(0,0,0,.15); border-radius:8px; }
+  .resize-handle{
+    position:absolute; right:2px; bottom:2px; width:14px; height:14px;
+    cursor:nwse-resize; display:flex; align-items:flex-end; justify-content:flex-end;
+    z-index:5; padding:2px;
+  }
 
   /* Dock */
   #dock{
@@ -500,7 +505,7 @@
         <div class="traffic"><i class="c" onclick="closeWin('terminal')"></i><i class="m" onclick="minWin('terminal')"></i><i class="z" onclick="maxWin('terminal')"></i></div>
         <div class="titletext">Terminal — query.sql</div>
       </div>
-      <div class="winbody" style="background:#0d0e13; padding:16px;">
+      <div class="winbody" style="background:#0d0e13; padding:16px;" onclick="document.getElementById('term-input') && document.getElementById('term-input').focus()">
         <div class="term" id="termbody"></div>
       </div>
     </div>
@@ -651,7 +656,7 @@
     });
   }
 
-  // dragging
+  // dragging + double-click-titlebar maximize + resize handle
   document.querySelectorAll('.window').forEach(win=>{
     const bar = win.querySelector('.titlebar');
     let dragging = false, ox=0, oy=0;
@@ -666,18 +671,140 @@
       win.style.left = rect.left+'px'; win.style.top = rect.top+'px';
       bringFront(id);
     });
+    bar.addEventListener('dblclick', e=>{
+      if(e.target.tagName === 'I') return;
+      maxWin(id);
+    });
     window.addEventListener('mousemove', e=>{
       if(!dragging) return;
       let nx = e.clientX - ox, ny = Math.max(30, e.clientY - oy);
       win.style.left = nx+'px'; win.style.top = ny+'px';
     });
     window.addEventListener('mouseup', ()=> dragging = false);
+
+    // resize handle (bottom-right corner)
+    const handle = document.createElement('div');
+    handle.className = 'resize-handle';
+    handle.innerHTML = '<svg viewBox="0 0 10 10" width="10" height="10"><path d="M9 1L1 9M9 5L5 9M9 9L9 9" stroke="rgba(0,0,0,.35)" stroke-width="1.2" stroke-linecap="round"/></svg>';
+    win.appendChild(handle);
+    let resizing = false, sx=0, sy=0, sw=0, sh=0;
+    handle.addEventListener('mousedown', e=>{
+      e.stopPropagation();
+      resizing = true;
+      const rect = win.getBoundingClientRect();
+      sx = e.clientX; sy = e.clientY; sw = rect.width; sh = rect.height;
+      bringFront(id);
+    });
+    window.addEventListener('mousemove', e=>{
+      if(!resizing) return;
+      const nw = Math.max(300, sw + (e.clientX - sx));
+      const nh = Math.max(180, sh + (e.clientY - sy));
+      win.style.width = nw + 'px';
+      win.style.height = nh + 'px';
+    });
+    window.addEventListener('mouseup', ()=> resizing = false);
   });
 
   // ---- terminal easter egg ----
   let termRan = false;
   function escapeHtml(s){
     return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+  const termHistory = [];
+  const termCommands = {
+    help: `Available commands:
+  about        short bio
+  skills       list of skills
+  projects     list of projects
+  contact      email / linkedin / github / leetcode
+  resume       download resume
+  open <app>   opens a window (about, projects, skills, timeline, blogs, wins, contact)
+  whoami
+  date
+  clear`,
+    about: "Shatakshi Singh — Aspiring Data Analyst. B.Tech CSE (Data Science), NIET Greater Noida. Currently deep in a 12-week self-directed data analytics bootcamp.",
+    skills: "SQL/MySQL · Python (Pandas, NumPy) · Scikit-learn · Streamlit · Excel · Statistics · Power BI · Java/DSA",
+    projects: "Portfolio_Analyzer · Spendly · Student Score Predictor · Smart Energy Management System · Data Analyst Progress Tracker · Instagram Downloader\ntype 'open projects' to see details",
+    contact: "email: shatakshis@gmail.com\nlinkedin: linkedin.com/in/shatakshi-singh-256625219\ngithub: github.com/shatakshisingh28\nleetcode: leetcode.com/u/shatakshis",
+    whoami: "shatakshi",
+    date: () => new Date().toString(),
+    resume: () => { const el = document.getElementById('resume-dl'); if(el) el.click(); return "Downloading Shatakshi_Singh_Data_Analyst_Resume.pdf ..."; },
+  };
+  function termPromptLine(){
+    return '<span class="prompt">shatakshi@portfolio ~ % </span>';
+  }
+  function termPrintLine(body, html){
+    const line = document.createElement('div');
+    line.innerHTML = html;
+    body.appendChild(line);
+  }
+  function startInteractiveTerm(body){
+    const inputLine = document.createElement('div');
+    inputLine.innerHTML = termPromptLine() +
+      '<span id="term-typed"></span><input id="term-input" autocomplete="off" spellcheck="false" style="background:transparent; border:none; outline:none; color:#c9f7d8; font-family:inherit; font-size:inherit; width:1px; caret-color:#c9f7d8;">' +
+      '<span class="cur" id="term-cur"></span>';
+    body.appendChild(inputLine);
+    const input = inputLine.querySelector('#term-input');
+    const typedSpan = inputLine.querySelector('#term-typed');
+    input.focus();
+    input.addEventListener('input', ()=>{
+      typedSpan.textContent = input.value;
+    });
+    let histIdx = -1;
+    input.addEventListener('keydown', (e)=>{
+      if(e.key === 'Enter'){
+        const raw = input.value.trim();
+        termPrintLine(body, termPromptLine() + escapeHtml(raw));
+        if(raw) termHistory.push(raw);
+        histIdx = termHistory.length;
+        handleCommand(raw, body);
+        input.value = ''; typedSpan.textContent = '';
+        body.scrollTop = body.scrollHeight;
+      } else if(e.key === 'ArrowUp'){
+        e.preventDefault();
+        if(histIdx > 0){ histIdx--; input.value = termHistory[histIdx]; typedSpan.textContent = input.value; }
+      } else if(e.key === 'ArrowDown'){
+        e.preventDefault();
+        if(histIdx < termHistory.length - 1){ histIdx++; input.value = termHistory[histIdx]; typedSpan.textContent = input.value; }
+        else { histIdx = termHistory.length; input.value = ''; typedSpan.textContent = ''; }
+      }
+    });
+  }
+  function handleCommand(raw, body){
+    const [cmd, ...args] = raw.split(/\s+/);
+    if(!cmd){ addPrompt(body); return; }
+    if(cmd === 'clear'){
+      body.innerHTML = '';
+      startInteractiveTerm(body);
+      return;
+    }
+    if(cmd === 'open' && args[0]){
+      const target = args[0].toLowerCase();
+      if(winIds.includes(target)){
+        openWin(target);
+        termPrintLine(body, `Opening "${target}" window…`);
+      } else {
+        termPrintLine(body, `No such window: ${target}`);
+      }
+      addPrompt(body);
+      return;
+    }
+    if(cmd === 'sudo'){
+      termPrintLine(body, "Nice try. Permission denied.");
+      addPrompt(body);
+      return;
+    }
+    const handler = termCommands[cmd];
+    if(handler){
+      const out = typeof handler === 'function' ? handler() : handler;
+      termPrintLine(body, escapeHtml(out).replace(/\n/g,'<br>'));
+    } else {
+      termPrintLine(body, `command not found: ${escapeHtml(cmd)} — type 'help' for a list of commands`);
+    }
+    addPrompt(body);
+  }
+  function addPrompt(body){
+    startInteractiveTerm(body);
   }
   function runTerminal(){
     if(termRan) return; termRan = true;
@@ -709,14 +836,12 @@
         clearInterval(typer);
         render(false);
         setTimeout(()=>{
-          printed += '\n\n' + results + '\n\n';
+          printed += '\n\n' + results + '\n\n' + "Type 'help' to try it yourself.";
           render(false);
           setTimeout(()=>{
-            body.innerHTML =
-              '<span class="prompt">shatakshi@portfolio ~ % </span>' +
-              escapeHtml(printed) +
-              '<span class="prompt">shatakshi@portfolio ~ % </span><span class="cur"></span>';
-          }, 350);
+            body.innerHTML = '<span class="prompt">shatakshi@portfolio ~ % </span>' + escapeHtml(printed);
+            startInteractiveTerm(body);
+          }, 400);
         }, 400);
         return;
       }
