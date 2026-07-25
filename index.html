@@ -140,6 +140,17 @@
   .icon-contact{ background:linear-gradient(160deg,#6cc9ff,#0a84ff); }
   .icon-blogs{ background:linear-gradient(160deg,#ffd479,#ff9500); }
   .icon-wins{ background:linear-gradient(160deg,#ffe066,#e8a800); }
+  .icon-guestbook{ background:linear-gradient(160deg,#c9a6ff,#8b5cf6); }
+  .gb-field{ margin-bottom:12px; }
+  .gb-field label{ display:block; font-size:12px; font-weight:600; color:var(--ink-soft); margin-bottom:5px; }
+  .gb-field input, .gb-field textarea{
+    width:100%; padding:9px 11px; border-radius:8px; border:1px solid var(--win-border);
+    font-family:inherit; font-size:13.5px; color:var(--ink); background:#fafafa; resize:vertical;
+  }
+  .gb-field input:focus, .gb-field textarea:focus{ outline:2px solid var(--accent); outline-offset:-1px; background:#fff; }
+  .gb-msg{ font-size:12.5px; margin-top:10px; display:none; padding:8px 10px; border-radius:7px; }
+  .gb-msg.ok{ display:block; background:#e6f8ec; color:#1c7a3c; }
+  .gb-msg.err{ display:block; background:#fdeaea; color:#c0392b; }
   .dock-item .appicon svg{ width:56%; height:56%; }
   .dock-item .appicon{ border-radius:inherit; }
 
@@ -312,6 +323,7 @@
         <div class="side-item" onclick="openWin('blogs')"><span class="g"><div class="appicon icon-blogs"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5z"/><line x1="8.5" y1="10" x2="15.5" y2="10"/><line x1="8.5" y1="13.5" x2="15.5" y2="13.5"/><line x1="8.5" y1="17" x2="13" y2="17"/></svg></div></span>Blogs</div>
         <div class="side-item" onclick="openWin('wins')"><span class="g"><div class="appicon icon-wins"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4v2a3 3 0 0 0 3 3"/><path d="M17 5h3v2a3 3 0 0 1-3 3"/><line x1="12" y1="14" x2="12" y2="18"/><path d="M9 20h6"/></svg></div></span>Wins</div>
         <div class="side-item" onclick="openWin('terminal')"><span class="g"><div class="appicon icon-terminal"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 8l4 4-4 4"/><line x1="12.5" y1="16" x2="18.5" y2="16"/></svg></div></span>Terminal</div>
+        <div class="side-item" onclick="openWin('guestbook')"><span class="g"><div class="appicon icon-guestbook"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16v10.5H9l-4 3.5v-3.5H4z"/><line x1="8" y1="9.5" x2="16" y2="9.5"/><line x1="8" y1="12.5" x2="13" y2="12.5"/></svg></div></span>Guestbook</div>
         <div class="side-item" onclick="openWin('contact')"><span class="g"><div class="appicon icon-contact"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 6.5L12 13l8.5-6.5"/></svg></div></span>Contact</div>
       </div>
     </div>
@@ -485,6 +497,32 @@
       </div>
     </div>
 
+    <div class="window" id="win-guestbook" style="width:400px; top:160px; left:52%;">
+      <div class="titlebar">
+        <div class="traffic"><i class="c" onclick="closeWin('guestbook')"></i><i class="m" onclick="minWin('guestbook')"></i><i class="z" onclick="maxWin('guestbook')"></i></div>
+        <div class="titletext">Guestbook</div>
+      </div>
+      <div class="winbody">
+        <p style="color:var(--ink-soft); font-size:13px; margin-top:0;">Leave a message — it goes straight to my inbox.</p>
+        <form id="gb-form">
+          <div class="gb-field">
+            <label for="gb-name">Name</label>
+            <input id="gb-name" name="name" type="text" required>
+          </div>
+          <div class="gb-field">
+            <label for="gb-email">Email (optional)</label>
+            <input id="gb-email" name="email" type="email">
+          </div>
+          <div class="gb-field">
+            <label for="gb-message">Message</label>
+            <textarea id="gb-message" name="message" rows="4" required></textarea>
+          </div>
+          <button type="submit" class="btn" id="gb-submit">Send Message</button>
+          <div class="gb-msg" id="gb-status"></div>
+        </form>
+      </div>
+    </div>
+
     <div class="window" id="win-contact" style="width:400px; top:150px; left:56%;">
       <div class="titlebar">
         <div class="traffic"><i class="c" onclick="closeWin('contact')"></i><i class="m" onclick="minWin('contact')"></i><i class="z" onclick="maxWin('contact')"></i></div>
@@ -520,6 +558,7 @@
       <div class="dock-item" data-label="Blogs" onclick="openWin('blogs')"><div class="appicon icon-blogs"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5z"/><line x1="8.5" y1="10" x2="15.5" y2="10"/><line x1="8.5" y1="13.5" x2="15.5" y2="13.5"/><line x1="8.5" y1="17" x2="13" y2="17"/></svg></div></div>
       <div class="dock-item" data-label="Wins" onclick="openWin('wins')"><div class="appicon icon-wins"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4v2a3 3 0 0 0 3 3"/><path d="M17 5h3v2a3 3 0 0 1-3 3"/><line x1="12" y1="14" x2="12" y2="18"/><path d="M9 20h6"/></svg></div></div>
       <div class="dock-item" data-label="Terminal" onclick="openWin('terminal')"><div class="appicon icon-terminal"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 8l4 4-4 4"/><line x1="12.5" y1="16" x2="18.5" y2="16"/></svg></div></div>
+      <div class="dock-item" data-label="Guestbook" onclick="openWin('guestbook')"><div class="appicon icon-guestbook"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16v10.5H9l-4 3.5v-3.5H4z"/><line x1="8" y1="9.5" x2="16" y2="9.5"/><line x1="8" y1="12.5" x2="13" y2="12.5"/></svg></div></div>
       <div class="dock-item" data-label="Contact" onclick="openWin('contact')"><div class="appicon icon-contact"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 6.5L12 13l8.5-6.5"/></svg></div></div>
     </div>
   </div>
@@ -610,7 +649,7 @@
   }
 
   // ---- window management ----
-  const winIds = ['about','resume','projects','skills','timeline','blogs','wins','contact','terminal'];
+  const winIds = ['about','resume','projects','skills','timeline','blogs','wins','guestbook','contact','terminal'];
   let zTop = 20;
   function bringFront(id){
     const w = document.getElementById('win-'+id);
@@ -849,6 +888,47 @@
       render(true);
       c++;
     }, 22);
+  }
+  // ---- guestbook form (via Formspree — replace FORMSPREE_ID below with your real form ID) ----
+  const FORMSPREE_ID = 'mdaqpepy';
+  const gbForm = document.getElementById('gb-form');
+  if(gbForm){
+    gbForm.addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const status = document.getElementById('gb-status');
+      const submitBtn = document.getElementById('gb-submit');
+      status.className = 'gb-msg';
+      status.style.display = 'none';
+
+      if(FORMSPREE_ID === 'YOUR_FORM_ID'){
+        status.textContent = "Form isn't connected yet — sign up free at formspree.io, create a form, and swap in your form ID.";
+        status.className = 'gb-msg err';
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Sending…';
+      try{
+        const res = await fetch(`https://formspree.io/f/${FORMSPREE_ID}`, {
+          method: 'POST',
+          headers: { 'Accept': 'application/json' },
+          body: new FormData(gbForm)
+        });
+        if(res.ok){
+          status.textContent = "Message sent — thank you!";
+          status.className = 'gb-msg ok';
+          gbForm.reset();
+        } else {
+          status.textContent = "Something went wrong sending that. Try again or email me directly.";
+          status.className = 'gb-msg err';
+        }
+      } catch(err){
+        status.textContent = "Network error — try again or email me directly.";
+        status.className = 'gb-msg err';
+      }
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Send Message';
+    });
   }
 </script>
 </body>
