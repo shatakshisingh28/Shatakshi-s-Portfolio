@@ -55,6 +55,41 @@
     -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
   }
   #wp-hint.show{ opacity:1; }
+
+  /* Sticky note (macOS Stickies-style) */
+  .sticky-note{ position:absolute; width:190px; z-index:8; }
+  .sticky-paper{
+    background:linear-gradient(160deg, #fff3a3, #ffe97a);
+    border-radius:2px 2px 6px 6px;
+    box-shadow:0 10px 24px rgba(0,0,0,.22), 0 2px 6px rgba(0,0,0,.12);
+    transform:rotate(-2deg);
+    transition:box-shadow .15s ease;
+    font-family:'Bradley Hand','Segoe Print','Comic Sans MS',cursive;
+    position:relative;
+  }
+  .sticky-note:hover .sticky-paper{ box-shadow:0 14px 30px rgba(0,0,0,.28); }
+  .sticky-header{
+    height:22px; cursor:grab; display:flex; justify-content:flex-end; align-items:center;
+    padding:0 6px; opacity:0; transition:opacity .15s ease;
+  }
+  .sticky-note:hover .sticky-header{ opacity:1; }
+  .sticky-header:active{ cursor:grabbing; }
+  .sticky-close{
+    width:16px; height:16px; border-radius:50%; background:rgba(0,0,0,.15);
+    color:rgba(0,0,0,.55); font-size:11px; line-height:16px; text-align:center;
+    cursor:pointer; font-family:var(--sys);
+  }
+  .sticky-close:hover{ background:rgba(0,0,0,.3); }
+  .sticky-body{
+    padding:2px 16px 20px; font-size:15px; line-height:1.5; color:#4a3f00;
+    outline:none; min-height:70px; cursor:text;
+  }
+  .sticky-paper::before{
+    content:''; position:absolute; top:-8px; left:50%; transform:translateX(-50%);
+    width:14px; height:14px; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #ff8a8a, #d9342f);
+    box-shadow:0 2px 4px rgba(0,0,0,.3);
+  }
   ::selection{ background: var(--accent-soft); }
 
   /* ---------- BOOT SCREEN ---------- */
@@ -158,6 +193,7 @@
   .icon-blogs{ background:linear-gradient(160deg,#ffd479,#ff9500); }
   .icon-wins{ background:linear-gradient(160deg,#ffe066,#e8a800); }
   .icon-guestbook{ background:linear-gradient(160deg,#c9a6ff,#8b5cf6); }
+  .icon-sticky{ background:linear-gradient(160deg,#fff3a3,#ffcf4d); }
   .statgrid{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:16px 0; }
   .statcell{
     text-align:center; border:1px solid var(--win-border); border-radius:9px;
@@ -356,6 +392,17 @@
 
   <div id="desktop">
     <div id="wp-hint">🎨 Wallpaper changed — click desktop to try another</div>
+
+    <div class="sticky-note" id="sticky-1" style="top:100px; right:36px;">
+      <div class="sticky-paper">
+        <div class="sticky-header"><div class="sticky-close" onclick="document.getElementById('sticky-1').style.display='none'">×</div></div>
+        <div class="sticky-body" contenteditable="true" spellcheck="false">Thanks for stopping by my portfolio! 🎉
+
+Feel free to explore — and sign the guestbook before you go 👋
+
+— Shatakshi</div>
+      </div>
+    </div>
     <!-- Menu bar -->
     <div id="menubar">
       <div class="left">
@@ -632,6 +679,7 @@
       <div class="dock-item" data-label="Wins" onclick="openWin('wins')"><div class="appicon icon-wins"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4v2a3 3 0 0 0 3 3"/><path d="M17 5h3v2a3 3 0 0 1-3 3"/><line x1="12" y1="14" x2="12" y2="18"/><path d="M9 20h6"/></svg></div></div>
       <div class="dock-item" data-label="Terminal" onclick="openWin('terminal')"><div class="appicon icon-terminal"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 8l4 4-4 4"/><line x1="12.5" y1="16" x2="18.5" y2="16"/></svg></div></div>
       <div class="dock-item" data-label="Guestbook" onclick="openWin('guestbook')"><div class="appicon icon-guestbook"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16v10.5H9l-4 3.5v-3.5H4z"/><line x1="8" y1="9.5" x2="16" y2="9.5"/><line x1="8" y1="12.5" x2="13" y2="12.5"/></svg></div></div>
+      <div class="dock-item" data-label="Sticky Note" onclick="showSticky('sticky-1')"><div class="appicon icon-sticky"><svg viewBox="0 0 24 24" fill="none" stroke="#8a6d00" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5z"/><path d="M16 4v3h3"/><line x1="8" y1="10" x2="15" y2="10"/><line x1="8" y1="13.5" x2="15" y2="13.5"/><line x1="8" y1="17" x2="12" y2="17"/></svg></div></div>
       <div class="dock-item" data-label="Contact" onclick="openWin('contact')"><div class="appicon icon-contact"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 6.5L12 13l8.5-6.5"/></svg></div></div>
     </div>
   </div>
@@ -657,6 +705,7 @@
       boot.style.opacity = '0';
       setTimeout(()=> boot.style.display='none', 600);
       openWin('about');
+      showSticky('sticky-1');
     }, 2000);
   }
   if(document.readyState === 'loading'){
@@ -734,6 +783,35 @@
     });
   }, { threshold:0.15 });
   document.querySelectorAll('.reveal').forEach(el=> revealObserver.observe(el));
+
+  // ---- sticky note: draggable, like macOS Stickies ----
+  document.querySelectorAll('.sticky-note').forEach(note=>{
+    const header = note.querySelector('.sticky-header');
+    let dragging = false, ox = 0, oy = 0;
+    header.addEventListener('mousedown', e=>{
+      dragging = true;
+      note.classList.add('dragging');
+      const rect = note.getBoundingClientRect();
+      ox = e.clientX - rect.left; oy = e.clientY - rect.top;
+      note.style.left = rect.left + 'px';
+      note.style.top = rect.top + 'px';
+      note.style.right = 'auto';
+    });
+    window.addEventListener('mousemove', e=>{
+      if(!dragging) return;
+      note.style.left = (e.clientX - ox) + 'px';
+      note.style.top = Math.max(30, e.clientY - oy) + 'px';
+    });
+    window.addEventListener('mouseup', ()=>{
+      dragging = false;
+      note.classList.remove('dragging');
+    });
+  });
+  function showSticky(id){
+    const note = document.getElementById(id);
+    if(note) note.style.display = 'block';
+    bounceDock(id);
+  }
 
   // ---- wallpaper cycling (click empty desktop to change background) ----
   const wallpaperCount = 5;
